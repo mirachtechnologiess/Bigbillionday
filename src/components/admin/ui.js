@@ -414,7 +414,7 @@ export function Pagination({ page, pages, total }) {
               inputMode="numeric"
               placeholder={String(page)}
               value={jump}
-              onChange={(e) => setJump(e.target.value.replace(/D/g, "").slice(0, 5))}
+              onChange={(e) => setJump(e.target.value.replace(/\D/g, "").slice(0, 5))}
               aria-label={`Go to page (1–${pages})`}
             />
           </form>
