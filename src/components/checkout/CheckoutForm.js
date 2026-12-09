@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronDown, Lock, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useCart } from "@/lib/cart-store";
+import { trackPixel } from "@/components/analytics/MetaPixel";
 import { computeTotals } from "@/lib/pricing";
 import { formatINR, cn } from "@/lib/utils";
 import { checkoutFormSchema, fieldErrors, issuesToErrors } from "@/lib/validators";
@@ -60,6 +61,21 @@ export default function CheckoutForm({ user, addresses, settings }) {
 
   const totals = useMemo(() => computeTotals({ items, coupon, shipping, payment, method }), [items, coupon, shipping, payment, method]);
   const count = items.reduce((n, i) => n + i.quantity, 0);
+
+  // Meta Pixel: checkout started (once per visit to this page, after the cart has loaded)
+  const checkoutSent = useRef(false);
+  useEffect(() => {
+    if (checkoutSent.current || !items.length) return;
+    checkoutSent.current = true;
+    trackPixel("InitiateCheckout", {
+      content_ids: items.map((i) => i.productId),
+      contents: items.map((i) => ({ id: i.productId, quantity: i.quantity })),
+      content_type: "product",
+      num_items: count,
+      value: totals.total,
+      currency: "INR",
+    });
+  }, [items, count, totals.total]);
   const codBlocked = method === "COD" && payment.codMaxOrder > 0 && totals.total > payment.codMaxOrder;
   const serviceable = pincodeServiceable(form.pincode, shipping.serviceablePincodes);
 

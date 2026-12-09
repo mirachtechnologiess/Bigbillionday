@@ -41,6 +41,9 @@ export const DEFAULT_SETTINGS = {
     heroSubtitle: "Every brand. Every movement. Delivered to your door — pay when it arrives.",
     announcement: "Free shipping above ₹999 · Cash on Delivery across India",
   },
+  marketing: {
+    metaPixelId: "", // Meta (Facebook/Instagram) Pixel ID from Events Manager — enables pixel + catalogue matching
+  },
   ai: {
     autoSeo: true,
     autoAltText: true,

@@ -39,6 +39,9 @@ export const PUT = adminRoute(
     const next = {};
     for (const field of Object.keys(defaults)) next[field] = field in value ? coerce(key, field, value[field]) : current[field] ?? defaults[field];
 
+    if (key === "marketing" && next.metaPixelId && !/^d{5,20}$/.test(next.metaPixelId)) {
+      throw new HttpError(422, "Meta Pixel ID must be numbers only (copy it from Meta Events Manager)");
+    }
     if (key === "payment" && next.razorpayEnabled && !(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET)) {
       throw new HttpError(422, "Razorpay can't be enabled until RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are configured on the server");
     }

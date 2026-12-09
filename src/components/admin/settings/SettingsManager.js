@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Bot, CreditCard, Home, KeyRound, Lock, RotateCcw, Save, Search, Sparkles, Store, Truck } from "lucide-react";
+import { Bot, CreditCard, Home, KeyRound, Lock, RotateCcw, Save, Search, Sparkles, Store, Truck, Megaphone } from "lucide-react";
 import { api } from "@/components/admin/fetcher";
 import { Card, Field, ImagePicker, PageHeader, Pill, Spinner, Tabs, Toggle, useQueryState } from "@/components/admin/ui";
 import { cn, formatINR } from "@/lib/utils";
@@ -18,11 +18,15 @@ const GROUPS = {
   payment: { label: "Payment", icon: CreditCard, blurb: "Checkout payment methods and Cash-on-Delivery rules." },
   seo: { label: "SEO", icon: Search, blurb: "Default title, description and share image for pages without their own." },
   home: { label: "Homepage", icon: Home, blurb: "Hero copy and the announcement bar." },
+  marketing: { label: "Marketing", icon: Megaphone, blurb: "Ad tracking. The Meta Pixel sends product views, add-to-cart, checkout and purchases with the same product IDs as your Meta catalogue." },
   ai: { label: "AI", icon: Sparkles, blurb: "Automations powered by the NVIDIA-hosted models." },
 };
 
 /** Labels, hints and input hints per key. Anything missing falls back to a humanised key + type-derived input. */
 const META = {
+  marketing: {
+    metaPixelId: { label: "Meta Pixel ID", hint: "Numbers only — Meta Events Manager → Data sources → your pixel → ID (e.g. 123456789012345). Leave empty to turn the pixel off." },
+  },
   store: {
     name: { label: "Store name" },
     tagline: { label: "Tagline", hint: "Short line used under the logo and in emails." },

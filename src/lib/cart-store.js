@@ -1,5 +1,6 @@
 "use client";
 import { create } from "zustand";
+import { trackPixel } from "@/components/analytics/MetaPixel";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 /**
@@ -22,6 +23,7 @@ export const useCart = create(
         if (i >= 0) items[i] = { ...items[i], ...item, quantity: Math.min(max, items[i].quantity + qty) };
         else items.push({ ...item, quantity: Math.min(max, qty) });
         set({ items, open: true });
+        trackPixel("AddToCart", { content_ids: [item.productId], content_type: "product", content_name: item.name, contents: [{ id: item.productId, quantity: qty }], value: item.price * qty, currency: "INR" });
       },
       setQty: (productId, quantity) =>
         set({

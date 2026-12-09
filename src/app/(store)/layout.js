@@ -6,6 +6,7 @@ import Concierge from "@/components/ai/Concierge";
 import JsonLd from "@/components/seo/JsonLd";
 import { connection } from "next/server";
 import { getSettings } from "@/lib/settings";
+import MetaPixel from "@/components/analytics/MetaPixel";
 import { siteUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +50,7 @@ export default async function StoreLayout({ children }) {
       <Footer settings={settings} />
       <CartDrawer settings={settings} />
       {settings.ai.concierge && <Concierge storeName={store.name} whatsapp={store.whatsapp} />}
+      {settings.marketing?.metaPixelId && <MetaPixel pixelId={settings.marketing.metaPixelId} />}
     </div>
   );
 }

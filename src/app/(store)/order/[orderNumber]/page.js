@@ -11,6 +11,7 @@ import Timeline from "@/components/commerce/Timeline";
 import StatusChip from "@/components/commerce/StatusChip";
 import ConfirmationMark from "@/components/order/ConfirmationMark";
 import Reveal from "@/components/order/Reveal";
+import { PixelEvent } from "@/components/analytics/MetaPixel";
 import CopyButton from "@/components/order/CopyButton";
 
 export const dynamic = "force-dynamic";
@@ -47,8 +48,25 @@ export default async function OrderPage({ params, searchParams }) {
     },
   ];
 
+  const purchased = order.items.filter((i) => i.productId);
   return (
     <div className="bg-ink-2">
+      {/* Meta Pixel Purchase — once per order per browser, only for a fresh, live order */}
+      {fresh && !cancelled && purchased.length > 0 && (
+        <PixelEvent
+          event="Purchase"
+          eventID={order.orderNumber}
+          onceKey={`purchase:${order.orderNumber}`}
+          params={{
+            content_ids: purchased.map((i) => i.productId),
+            contents: purchased.map((i) => ({ id: i.productId, quantity: i.quantity, item_price: i.price })),
+            content_type: "product",
+            num_items: purchased.reduce((n, i) => n + i.quantity, 0),
+            value: order.total,
+            currency: "INR",
+          }}
+        />
+      )}
       <div className="container-lux pb-16 pt-5 sm:pt-8">
         <section className="mx-auto flex max-w-3xl flex-col items-center rounded-xl border border-line bg-white px-4 py-6 text-center sm:px-6 sm:py-8">
           {cancelled ? null : <ConfirmationMark />}

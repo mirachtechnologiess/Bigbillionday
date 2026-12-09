@@ -11,6 +11,7 @@ import ReviewForm from "@/components/product/ReviewForm";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import { ProductRail } from "@/components/product/ProductGrid";
 import { Breadcrumbs } from "@/components/listing/ListingHero";
+import { PixelEvent } from "@/components/analytics/MetaPixel";
 import { sanitizeHtml, stripTags } from "@/components/product/sanitize";
 
 async function load(slug) {
@@ -257,6 +258,10 @@ export default async function ProductPage({ params }) {
           </div>
           <div>
             <BuyPanel product={buy} shipping={shipping} codEnabled={payment.codEnabled} />
+            <PixelEvent
+              event="ViewContent"
+              params={{ content_ids: [p.id], content_type: "product", content_name: p.name, content_category: p.category?.name || "Watches", value: p.price, currency: "INR" }}
+            />
 
             {p.highlights?.length > 0 && (
               <section className="mt-6" aria-labelledby="highlights-title">
