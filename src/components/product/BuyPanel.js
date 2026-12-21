@@ -69,7 +69,7 @@ export default function BuyPanel({ product, shipping = {}, codEnabled = true }) 
         <div className="min-w-0">
           {product.brand && (
             <Link href={`/brands/${product.brand.slug}`} className="text-[13px] font-bold text-teal hover:underline">
-              Visit the {product.brand.name} store
+              More from {product.brand.name}
             </Link>
           )}
           <h1 className="mt-1 text-[19px] font-bold leading-snug text-bone sm:text-[24px]">{product.name}</h1>

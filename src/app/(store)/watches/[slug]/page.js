@@ -29,13 +29,19 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await load(slug);
   if (!p) return { title: "Watch not found", robots: { index: false } };
-  const title = p.seoTitle || `${p.brand.name} ${p.name}${p.modelNumber ? ` (${p.modelNumber})` : ""}`;
+  // Skip the brand prefix when the product name already contains it ("Casio CASIO Vintage…")
+  const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, ""); // "Ray-Ban" ≈ "Rayban"
+  const named = squash(p.name).includes(squash(p.brand.name)) ? p.name : `${p.brand.name} ${p.name}`;
+  const title = p.seoTitle || `${named}${p.modelNumber && !p.name.includes(p.modelNumber) ? ` (${p.modelNumber})` : ""}`;
   const description =
     p.seoDesc ||
     p.shortDescription ||
     stripTags(p.description).slice(0, 155) ||
     `Buy the ${p.brand.name} ${p.name} online in India at the best price. Cash on Delivery and easy 7-day returns.`;
   const img = p.images[0];
+  // Share previews (Facebook, Instagram, WhatsApp) use a JPG copy: .webp previews don't render everywhere.
+  // /uploads serves the .jpg by converting the .webp on first request.
+  const shareImg = img ? abs(img.url.replace(/\.webp$/i, ".jpg")) : null;
   return {
     title,
     description,
@@ -45,9 +51,9 @@ export async function generateMetadata({ params }) {
       title,
       description,
       url: `/watches/${p.slug}`,
-      images: img ? [{ url: abs(img.url), width: img.width || 1200, height: img.height || 1500, alt: img.alt || p.name }] : undefined,
+      images: img ? [{ url: shareImg, width: img.width || 1200, height: img.height || 1500, alt: img.alt || p.name, type: "image/jpeg" }] : undefined,
     },
-    twitter: { card: "summary_large_image", title, description, images: img ? [abs(img.url)] : undefined },
+    twitter: { card: "summary_large_image", title, description, images: shareImg ? [shareImg] : undefined },
     other: {
       "product:price:amount": String(p.price),
       "product:price:currency": "INR",
